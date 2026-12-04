@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<div class="rms-shell">
+    <header class="rms-navbar">
+        <a href="#" class="rms-brand" data-view="home">Restaurant Management System</a>
+        <nav class="rms-nav-links">
+            <a class="rms-nav-link active" data-view="home">Home</a>
+            <a class="rms-nav-link" data-view="menu">Menu</a>
+            <a class="rms-nav-link" data-view="orders">Orders</a>
+            <a class="rms-nav-link" data-view="phase2">Reservations</a>
+            <a class="rms-nav-link" data-view="phase2">Operations</a>
+        </nav>
+        <div class="d-flex align-items-center gap-2">
+            <span id="currentUserBadge" class="text-white small fw-semibold d-none d-md-inline">Sign In</span>
+            <button class="rms-profile-btn" id="profileBtn" title="Staff Login">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <div class="rms-search-row">
+        <div class="rms-search-pill">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#034B14" stroke-width="2.2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="globalSearchInput" placeholder="Search">
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <button class="btn btn-rms d-none" id="openCartBtn">Order Tray (<span id="cartCount">0</span>)</button>
+            <button class="rms-filter-btn" id="filterToggleBtn" title="Filter Category">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#034B14" stroke-width="2.2">
+                    <line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line>
+                    <line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line>
+                    <line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line>
+                    <line x1="17" y1="16" x2="23" y2="16"></line>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <div id="categoryFilterBar" class="mt-3 d-none">
+        <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-sm btn-rms cat-chip" data-cat="all">All Items</button>
+            <button class="btn btn-sm btn-outline-success rounded-pill cat-chip" data-cat="main course">Main Course</button>
+            <button class="btn btn-sm btn-outline-success rounded-pill cat-chip" data-cat="appetizer">Appetizer</button>
+            <button class="btn btn-sm btn-outline-success rounded-pill cat-chip" data-cat="dessert">Dessert</button>
+            <button class="btn btn-sm btn-outline-success rounded-pill cat-chip" data-cat="drinks">Drinks</button>
+        </div>
+    </div>
+
+    <div id="alertBox" class="mt-3"></div>
+
+    <section id="view-home">
+        <div class="rms-hero">
+            <div class="rms-hero-content">
+                <h1 class="rms-hero-title">
+                    <span class="line-top">try</span>
+                    <span class="line-main">our restaurant's<br>best</span>
+                </h1>
+                <div class="rms-hero-cta-wrap">
+                    <button class="rms-hero-cta" id="heroActionBtn">create an order now!</button>
+                </div>
+            </div>
+        </div>
+        <div class="rms-grid" id="productGrid"></div>
+    </section>
+
+    <section id="view-orders" class="d-none">
+        <div class="rms-panel">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold m-0">Active Orders & Kitchen Queue</h4>
+                <div class="d-flex gap-2">
+                    <select id="orderStatusFilter" class="form-select form-select-sm rounded-pill">
+                        <option value="all">All Statuses</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Preparing">Preparing</option>
+                        <option value="Served">Served</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                    <button class="btn btn-sm btn-rms" id="refreshOrdersBtn">Refresh</button>
+                </div>
+            </div>
+            <div id="ordersListContainer" class="row g-3"></div>
+        </div>
+    </section>
+
+    <section id="view-phase2" class="d-none">
+        <div class="rms-panel text-center py-5">
+            <span class="badge bg-warning text-dark rounded-pill px-3 py-2 mb-2">50% Milestone Checkpoint</span>
+            <h4 class="fw-bold">Module Under Development (Phase 2)</h4>
+            <p class="text-muted mb-0">Billing (PayMongo API), Table Reservations (Semaphore SMS API), Inventory Tracking, and Sales Reports are scheduled for the final 50% sprint.</p>
+        </div>
+    </section>
+</div>
+
+<div class="modal fade" id="loginModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold">Staff Sign In</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="loginForm">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Email</label>
+                        <input type="email" class="form-control" id="loginEmail" value="waiter@rms.local" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Password</label>
+                        <input type="password" class="form-control" id="loginPassword" value="Password123!" required>
+                    </div>
+                    <button type="submit" class="btn btn-rms w-100">Log In</button>
+                </form>
+                <hr>
+                <div class="small text-muted">
+                    <strong>Demo Accounts (Password123!):</strong><br>
+                    Waiter: <code>waiter@rms.local</code> | Chef: <code>chef@rms.local</code><br>
+                    Cashier: <code>cashier@rms.local</code> | Admin: <code>admin@rms.local</code>
+                </div>
+                <div id="loggedInActions" class="mt-3 d-none">
+                    <button class="btn btn-outline-danger btn-sm w-100 rounded-pill" id="logoutBtn">Log Out</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="orderTrayModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content rounded-4">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold">New Order Tray</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-2 mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Order Type</label>
+                        <select class="form-select" id="orderTypeSelect">
+                            <option value="dine-in">Dine-in</option>
+                            <option value="take-out">Take-out</option>
+                            <option value="delivery">Delivery</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4" id="dineInTableField">
+                        <label class="form-label small fw-semibold">Table</label>
+                        <select class="form-select" id="orderTableSelect"></select>
+                    </div>
+                </div>
+                <div id="deliveryFields" class="row g-2 mb-3 d-none">
+                    <div class="col-md-4"><input type="text" class="form-control" id="delivName" placeholder="Customer Name"></div>
+                    <div class="col-md-4"><input type="text" class="form-control" id="delivMobile" placeholder="Mobile Number"></div>
+                    <div class="col-md-4"><input type="text" class="form-control" id="delivAddress" placeholder="Delivery Address"></div>
+                </div>
+                <div id="cartItemsList" class="mb-3"></div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold m-0">Subtotal: PHP <span id="cartSubtotal">0.00</span></h5>
+                    <button class="btn btn-rms" id="submitOrderBtn">Send Order to Kitchen</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
