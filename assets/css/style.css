@@ -1,5 +1,5 @@
-:root { 
- --bg-cream: #FFFDE4;
+:root {
+    --bg-cream: #FFFDE4;
     --brand-green: #034B14;
     --brand-green-hover: #05631B;
     --text-dark: #102A15;
@@ -20,6 +20,7 @@ body {
     padding: 0 20px 50px 20px;
 }
 
+/* Top Pill Navbar matching layout reference */
 .rms-navbar {
     background-color: var(--brand-green);
     border-radius: 999px;
@@ -40,6 +41,10 @@ body {
     text-decoration: none;
 }
 
+.rms-brand:hover {
+    color: #E8F5E9;
+}
+
 .rms-nav-links {
     display: flex;
     align-items: center;
@@ -53,6 +58,7 @@ body {
     font-weight: 500;
     font-size: 0.96rem;
     cursor: pointer;
+    transition: opacity 0.15s ease;
 }
 
 .rms-nav-link:hover, .rms-nav-link.active {
@@ -73,8 +79,15 @@ body {
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    font-weight: 700;
+    transition: transform 0.15s ease;
 }
 
+.rms-profile-btn:hover {
+    transform: scale(1.05);
+}
+
+/* Search & Filter Bar Row matching layout reference */
 .rms-search-row {
     display: flex;
     align-items: center;
@@ -92,6 +105,7 @@ body {
     gap: 10px;
     width: 100%;
     max-width: 380px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
     border: 1px solid rgba(3, 75, 20, 0.08);
 }
 
@@ -102,6 +116,10 @@ body {
     font-size: 1rem;
     color: var(--brand-green);
     background: transparent;
+}
+
+.rms-search-pill input::placeholder {
+    color: #365B3E;
 }
 
 .rms-filter-btn {
@@ -115,8 +133,14 @@ body {
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
 }
 
+.rms-filter-btn:hover {
+    background-color: #F4F9F4;
+}
+
+/* Hero Banner matching layout reference */
 .rms-hero {
     margin-top: 20px;
     border-radius: var(--card-radius);
@@ -126,7 +150,21 @@ body {
     display: flex;
     align-items: center;
     padding: 36px 44px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.09);
     background: linear-gradient(125deg, #2b1d12 0%, #5c3a1d 35%, #8a5625 68%, #3c2614 100%);
+}
+
+.rms-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 26% 32%, rgba(255, 196, 37, 0.55) 0%, rgba(255, 196, 37, 0) 24%),
+        radial-gradient(circle at 68% 35%, rgba(255, 204, 51, 0.55) 0%, rgba(255, 204, 51, 0) 26%),
+        radial-gradient(circle at 28% 68%, rgba(92, 42, 22, 0.72) 0%, transparent 45%),
+        radial-gradient(circle at 72% 72%, rgba(168, 44, 32, 0.55) 0%, transparent 40%);
+    filter: blur(18px);
+    z-index: 1;
 }
 
 .rms-hero-content {
@@ -143,6 +181,8 @@ body {
     color: #FFFFFF;
     font-weight: 800;
     line-height: 0.96;
+    letter-spacing: -0.03em;
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
     margin: 0;
 }
 
@@ -170,9 +210,17 @@ body {
     padding: 13px 28px;
     font-weight: 800;
     font-size: 1.05rem;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
     cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.15s ease;
 }
 
+.rms-hero-cta:hover {
+    transform: translateY(-2px);
+    background-color: #F4FFF6;
+}
+
+/* 4-Column Product Grid matching layout reference */
 .rms-grid {
     margin-top: 24px;
     display: grid;
@@ -180,8 +228,17 @@ body {
     gap: 20px;
 }
 
-@media (max-width: 992px) { .rms-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 576px) { .rms-grid { grid-template-columns: 1fr; } }
+@media (max-width: 992px) {
+    .rms-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 576px) {
+    .rms-grid {
+        grid-template-columns: 1fr;
+    }
+}
 
 .rms-product-card {
     background-color: var(--brand-green);
@@ -196,6 +253,8 @@ body {
     text-align: center;
     cursor: pointer;
     transition: transform 0.16s ease, background-color 0.16s ease;
+    position: relative;
+    box-shadow: 0 6px 16px rgba(3, 75, 20, 0.12);
 }
 
 .rms-product-card:hover {
@@ -203,19 +262,85 @@ body {
     background-color: var(--brand-green-hover);
 }
 
-.rms-product-card.sold-out { opacity: 0.58; cursor: not-allowed; }
-.rms-product-title { font-weight: 700; font-size: 1.05rem; margin-bottom: 6px; }
-.rms-product-price { font-size: 0.92rem; color: #CBEAD2; font-weight: 600; }
-.rms-product-cat { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(255, 255, 255, 0.75); margin-top: 6px; }
+.rms-product-card.sold-out {
+    opacity: 0.58;
+    cursor: not-allowed;
+}
 
-.badge-status { padding: 5px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; color: #FFFFFF; display: inline-block; }
+.rms-product-title {
+    font-weight: 700;
+    font-size: 1.05rem;
+    margin-bottom: 6px;
+}
+
+.rms-product-price {
+    font-size: 0.92rem;
+    color: #CBEAD2;
+    font-weight: 600;
+}
+
+.rms-product-cat {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: rgba(255, 255, 255, 0.75);
+    margin-top: 6px;
+}
+
+/* Status Badges per Section 7.1 */
+.badge-status {
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    display: inline-block;
+}
 .status-Pending { background-color: #6C757D; }
 .status-Preparing { background-color: #FD7E14; }
 .status-Served { background-color: #0D6EFD; }
 .status-Paid { background-color: #198754; }
 .status-Cancelled { background-color: #DC3545; }
 
-.kitchen-card { font-size: 17px; border-radius: 20px; border: 2px solid var(--brand-green); background: #FFFFFF; }
-.rms-panel { background: #FFFFFF; border-radius: var(--card-radius); padding: 24px; margin-top: 22px; border: 1px solid rgba(3, 75, 20, 0.08); }
-.btn-rms { background-color: var(--brand-green); color: #FFFFFF; border-radius: 999px; font-weight: 600; padding: 8px 20px; border: none; }
-.btn-rms:hover { background-color: var(--brand-green-hover); color: #FFFFFF; }
+/* Kitchen Screen Large Text (NFR-10: >= 16px) */
+.kitchen-card {
+    font-size: 17px;
+    border-radius: 20px;
+    border: 2px solid var(--brand-green);
+    background: #FFFFFF;
+}
+
+/* Module Panels */
+.rms-panel {
+    background: #FFFFFF;
+    border-radius: var(--card-radius);
+    padding: 24px;
+    margin-top: 22px;
+    box-shadow: 0 6px 20px rgba(3, 75, 20, 0.06);
+    border: 1px solid rgba(3, 75, 20, 0.08);
+}
+
+.btn-rms {
+    background-color: var(--brand-green);
+    color: #FFFFFF;
+    border-radius: 999px;
+    font-weight: 600;
+    padding: 8px 20px;
+    border: none;
+}
+
+.btn-rms:hover {
+    background-color: var(--brand-green-hover);
+    color: #FFFFFF;
+}
+
+.table-card {
+    border-radius: 18px;
+    padding: 16px;
+    text-align: center;
+    font-weight: 700;
+    border: 2px solid var(--brand-green);
+}
+.table-Available { background-color: #E8F5E9; color: var(--brand-green); }
+.table-Reserved { background-color: #FFF3CD; color: #856404; }
+.table-Occupied { background-color: #F8D7DA; color: #842029; }
