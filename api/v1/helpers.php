@@ -1,6 +1,6 @@
 <?php
-require_once DIR . '/../../config/database.php';
-require_once DIR . '/../../config/jwt.php';
+require_once _DIR_ . '/../../config/database.php';
+require_once _DIR_ . '/../../config/jwt.php';
 
 function jsonResponse($data, $status = 200) {
     http_response_code($status);
@@ -10,12 +10,7 @@ function jsonResponse($data, $status = 200) {
 }
 
 function errorResponse($code, $message, $status = 400) {
-    jsonResponse([
-        'error' => [
-            'code' => $code,
-            'message' => $message
-        ]
-    ], $status);
+    jsonResponse(['error' => ['code' => $code, 'message' => $message]], $status);
 }
 
 function getJsonBody() {
