@@ -11,6 +11,8 @@ CREATE TABLE IF NOT EXISTS users (
     is_active TINYINT(1) NOT NULL DEFAULT 1,
     failed_attempts INT NOT NULL DEFAULT 0,
     locked_until DATETIME NULL,
+    reset_token VARCHAR(128) NULL,
+    reset_expires_at DATETIME NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
@@ -45,6 +47,7 @@ CREATE TABLE IF NOT EXISTS orders (
     cancellation_reason VARCHAR(255) NULL,
     created_by INT NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT fk_orders_table FOREIGN KEY (table_id) REFERENCES tables(table_id) ON DELETE SET NULL,
     CONSTRAINT fk_orders_user FOREIGN KEY (created_by) REFERENCES users(user_id)
 ) ENGINE=InnoDB;
@@ -59,6 +62,105 @@ CREATE TABLE IF NOT EXISTS order_items (
     CONSTRAINT fk_order_items_item FOREIGN KEY (item_id) REFERENCES menu_items(item_id)
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS payments (
+    payment_id INT AUTO_INCREMENT PRIMARY KEY,
+    receipt_no VARCHAR(30) NOT NULL UNIQUE,
+    order_id INT NOT NULL,
+    processed_by INT NOT NULL,
+    method ENUM('cash', 'card', 'ewallet') NOT NULL,
+    status ENUM('pending', 'paid', 'failed', 'voided') NOT NULL DEFAULT 'paid',
+    subtotal DECIMAL(10,2) NOT NULL,
+    vat_amount DECIMAL(10,2) NOT NULL,
+    discount_type ENUM('none', 'senior', 'pwd') NOT NULL DEFAULT 'none',
+    discount_id_no VARCHAR(60) NULL,
+    discount_amount DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    total DECIMAL(10,2) NOT NULL,
+    amount_tendered DECIMAL(10,2) NULL,
+    change_amount DECIMAL(10,2) NULL,
+    paymongo_ref VARCHAR(120) NULL,
+    void_reason VARCHAR(255) NULL,
+    paid_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_payments_order FOREIGN KEY (order_id) REFERENCES orders(order_id),
+    CONSTRAINT fk_payments_user FOREIGN KEY (processed_by) REFERENCES users(user_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS reservations (
+    reservation_id INT AUTO_INCREMENT PRIMARY KEY,
+    table_id INT NOT NULL,
+    created_by INT NOT NULL,
+    customer_name VARCHAR(120) NOT NULL,
+    mobile_no VARCHAR(20) NOT NULL,
+    reserved_at DATETIME NOT NULL,
+    guests INT NOT NULL,
+    status ENUM('Confirmed', 'Cancelled', 'Completed') NOT NULL DEFAULT 'Confirmed',
+    reminder_sent TINYINT(1) NOT NULL DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_reservations_table FOREIGN KEY (table_id) REFERENCES tables(table_id),
+    CONSTRAINT fk_reservations_user FOREIGN KEY (created_by) REFERENCES users(user_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS sms_logs (
+    sms_id INT AUTO_INCREMENT PRIMARY KEY,
+    reservation_id INT NOT NULL,
+    mobile_no VARCHAR(20) NOT NULL,
+    message TEXT NOT NULL,
+    provider_status ENUM('pending', 'sent', 'failed') NOT NULL DEFAULT 'pending',
+    provider_msg_id VARCHAR(100) NULL,
+    attempts INT NOT NULL DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_sms_reservation FOREIGN KEY (reservation_id) REFERENCES reservations(reservation_id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS suppliers (
+    supplier_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(120) NOT NULL,
+    contact_person VARCHAR(120) NOT NULL,
+    mobile_no VARCHAR(20) NOT NULL,
+    items_supplied VARCHAR(255) NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS inventory_items (
+    stock_id INT AUTO_INCREMENT PRIMARY KEY,
+    supplier_id INT NULL,
+    name VARCHAR(120) NOT NULL,
+    unit VARCHAR(30) NOT NULL,
+    quantity DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    reorder_level DECIMAL(10,2) NOT NULL DEFAULT 5.00,
+    CONSTRAINT fk_inventory_supplier FOREIGN KEY (supplier_id) REFERENCES suppliers(supplier_id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS stock_movements (
+    movement_id INT AUTO_INCREMENT PRIMARY KEY,
+    stock_id INT NOT NULL,
+    recorded_by INT NOT NULL,
+    type ENUM('delivery', 'usage') NOT NULL,
+    quantity DECIMAL(10,2) NOT NULL,
+    recorded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_movements_stock FOREIGN KEY (stock_id) REFERENCES inventory_items(stock_id) ON DELETE CASCADE,
+    CONSTRAINT fk_movements_user FOREIGN KEY (recorded_by) REFERENCES users(user_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS restock_requests (
+    request_id INT AUTO_INCREMENT PRIMARY KEY,
+    stock_id INT NOT NULL,
+    requested_by INT NOT NULL,
+    quantity DECIMAL(10,2) NOT NULL,
+    status ENUM('Pending', 'Approved', 'Received') NOT NULL DEFAULT 'Pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_restock_stock FOREIGN KEY (stock_id) REFERENCES inventory_items(stock_id) ON DELETE CASCADE,
+    CONSTRAINT fk_restock_user FOREIGN KEY (requested_by) REFERENCES users(user_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS system_settings (
+    setting_key VARCHAR(50) PRIMARY KEY,
+    setting_value VARCHAR(100) NOT NULL
+) ENGINE=InnoDB;
+
+INSERT IGNORE INTO system_settings (setting_key, setting_value) VALUES
+('vat_rate', '0.12'),
+('discount_rate', '0.20');
+
+-- Default password for all demo accounts: Password123!
 INSERT IGNORE INTO users (user_id, full_name, email, mobile_no, password_hash, role, is_active) VALUES
 (1, 'Red Louies Aguilar', 'admin@rms.local', '09171000001', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin', 1),
 (2, 'Clarence Tilaon', 'waiter@rms.local', '09171000002', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'waiter', 1),
@@ -81,3 +183,13 @@ INSERT IGNORE INTO menu_items (item_id, name, description, category, price, is_a
 (6, 'Sizzling Tofu', 'Crispy diced tofu in savory creamy pepper sauce', 'appetizer', 110.00, 1),
 (7, 'Leche Flan', 'Rich caramel custard dessert', 'dessert', 75.00, 1),
 (8, 'Iced Calamansi Juice', 'Freshly squeezed calamansi with honey', 'drinks', 55.00, 1);
+
+INSERT IGNORE INTO suppliers (supplier_id, name, contact_person, mobile_no, items_supplied) VALUES
+(1, 'Laguna Fresh Meats', 'Carlos Mendoza', '09182223344', 'Beef Tapa, Pork Tocino, Longganisa'),
+(2, 'Binan Rice & Produce', 'Elena Reyes', '09193334455', 'Sinandomeng Rice, Eggs, Calamansi');
+
+INSERT IGNORE INTO inventory_items (stock_id, supplier_id, name, unit, quantity, reorder_level) VALUES
+(1, 1, 'Marinated Beef Tapa', 'kg', 12.50, 5.00),
+(2, 2, 'Fresh Large Eggs', 'trays', 3.00, 5.00),
+(3, 2, 'Sinandomeng Rice', 'kg', 45.00, 15.00),
+(4, 1, 'Boneless Bangus', 'packs', 4.00, 6.00);
